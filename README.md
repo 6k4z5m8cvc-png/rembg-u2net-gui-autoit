@@ -1,18 +1,18 @@
 # rembg-u2net-gui-autoit
 
 > Windows 平台 AutoIt 编写的 rembg / U2Net 系列抠图图形前端。
-> 配套项目：[UE-VirtualAvatarDriver-5.0-5.9](https://github.com/6k4z5m8cvc-png/UE-VirtualAvatarDriver-5.0-5.9)，可作为 VTuber 虚拟皮套素材预处理工具。
+> 配套项目：[UE-VirtualAvatarDriver-5.0-5.9](https://github.com/6k4z5m8cvc-png/UE-VirtualAvatarDriver-5.0-5.9)，可作为 VTuber 虚拟皮套素材抠图预处理工具。
 
 > ⚠️ **重要声明**
 > 本项目仅为 GUI 调度外壳，**不内置 Python、rembg、任何 ONNX 模型**。
-> 联网环境下 rembg 会自动下载模型；离线场景可到 Releases 取可选模型包。
+> 本地有完整模型时不会联网；没有才自动下载，也可到 Releases 取离线包。
 
 ---
 
 ## 功能特性
 
 - 单张 / 批量抠图，支持文件拖拽、多选、清单导入导出
-- 多模型切换：`u2net` / `u2netp` / `isnet-anime` / `birefnet-portrait` 等，支持自定义 `.onnx`
+- 多模型切换：`u2net` / `u2netp` / `isnet-anime` / `isnet-general-use` / `birefnet-portrait`，支持自定义 `.onnx`
 - Alpha 抠边：前景 / 背景阈值双滑杆，改善毛发与半透明边缘
 - 预设方案：保存 / 加载 / 删除抠图参数，UTF-8 存储，中文预设名不乱码
 - 输出控制：PNG / JPEG、文件名前后缀、最长边缩放、重名策略（覆盖 / 自动编号 / 跳过）
@@ -29,16 +29,16 @@
 | 操作系统 | Windows 7 SP1 及以上 |
 | 编译源码 | AutoIt 3.3.16+（用现成 exe 则不需要） |
 | Python | 3.8 及以上 |
-| 推理库 | `pip install "rembg[cpu,cli]"` |
+| 推理依赖 | `pip install -r requirements.txt` |
 
 ## 快速使用
 
 1. 下载本仓库源码；
-2. 把 `backend/backend.py` 与主程序放在**同一目录**（脚本会自动在 `@ScriptDir`、工作目录、上级目录、`backend\`、`lib\` 里检索）；
-3. 运行 `Source/koutu_v3.2.1.3.au3`，或用 AutoIt 编译成 exe；
-4. 首次使用某个模型时，rembg 会自动下载到 `%USERPROFILE%\.u2net`（几十到两百 MB）。
+2. `backend.py` 必须和主程序**放在同一目录**（脚本会自动在 `@ScriptDir`、工作目录、上级目录、`backend\`、`lib\` 中检索）；
+3. 用 AutoIt 编译 `Source/koutu_v3.2.1.3.au3`，或直接运行；
+4. 首次使用某个模型时，后端会自动下载到脚本同级 `models/` 或 `%USERPROFILE%\.u2net`（几十到两百 MB）。
 
-> 自定义 `.onnx` 放进 `%USERPROFILE%\.u2net`，在界面上点「刷新」即可识别。
+> 已有 `.onnx` 想复用：放进脚本同级 `models\` 或 `%USERPROFILE%\.u2net`，或在环境变量 `KOUTU_MODEL_DIR` 指定目录，程序不会重复下载。
 
 ## 命令行调用
 
@@ -62,7 +62,7 @@ python backend.py --model u2net --input in.jpg --output out.png --alpha 1 --fore
 | `/scale` | 最长边像素，0 为保持原尺寸 |
 | `/silent` | 静默运行，处理完自动退出 |
 
-后端退出码：`0` 成功 / `1` 参数错误 / `2` 输入不可读 / `3` 缺 rembg / `4` 模型加载失败 / `5` 输出写入失败。
+后端退出码：`0` 成功，非 `0` 失败（具体原因见日志里的 `[ERROR]` / `[HINT]` 行）。
 完整契约见 [docs/backend-contract.md](docs/backend-contract.md)。
 
 ## 目录结构
@@ -71,9 +71,8 @@ python backend.py --model u2net --input in.jpg --output out.png --alpha 1 --fore
 rembg-u2net-gui-autoit/
 ├── Source/
 │   └── koutu_v3.2.1.3.au3      # AutoIt 主程序
-├── backend/
-│   ├── backend.py              # Python 抠图后端
-│   └── requirements.txt        # 后端依赖
+├── backend.py                  # Python 抠图后端（含模型定位与下载）
+├── requirements.txt            # 后端依赖
 ├── docs/
 │   └── backend-contract.md     # 前后端接口与退出码约定
 ├── LICENSE                     # MIT
@@ -84,9 +83,10 @@ rembg-u2net-gui-autoit/
 
 ## 离线模型
 
-**模型不是必需的**，联网会自动下载。完全断网时，到 [Releases](https://github.com/6k4z5m8cvc-png/rembg-u2net-gui-autoit/releases) 下载模型附件，手动放进 `%USERPROFILE%\.u2net`。
+模型不是必需的，联网会自动下载。完全断网时，到 [Releases](https://github.com/6k4z5m8cvc-png/rembg-u2net-gui-autoit/releases) 取模型附件，放进 `%USERPROFILE%\.u2net` 或脚本同级 `models\`。
 
-> 不要把 `.onnx` 提交进代码仓库：单文件超过 GitHub 100 MiB 限制，且会拖慢克隆。Git LFS 也不建议，免费流量很容易被耗尽。
+> 不要把 `.onnx` 提交进代码仓库：单文件超过 GitHub 100 MiB 限制且会拖慢克隆。Git LFS 也不建议，免费流量很容易被耗尽。
+> 同理**不要提交编译好的 `.exe`**：体积进历史清不掉，还容易被安全软件误判。
 
 ## 已知局限
 
