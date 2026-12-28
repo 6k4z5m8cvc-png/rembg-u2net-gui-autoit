@@ -1,0 +1,4 @@
+# 抠图后端依赖
+rembg[cpu,cli]>=2.0.50
+pillow>=9.0.0
+requests>=2.25.0

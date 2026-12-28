@@ -1,0 +1,30 @@
+# AutoIt 编译产物（不要提交 exe：体积大、历史清不掉，且容易被安全软件误判）
+*.exe
+*.a3x
+*.au3.bak
+* - 副本.*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# AI 模型权重（到 Releases 或本地 %USERPROFILE%\.u2net 获取）
+*.onnx
+*.pth
+*.tflite
+models/
+
+# 运行产物
+logs/
+temp/
+out/
+*.tmp
+*.log
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
